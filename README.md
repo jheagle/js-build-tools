@@ -500,6 +500,11 @@ Add the following to the exports in your `build-tools.config.json`:
 
 Be able to copy and reduce the file size of images into an output path.
 
+The optimizers are optional peer dependencies: install [sharp](https://sharp.pixelplumbing.com/) for JPEG and PNG and
+[svgo](https://svgo.dev/) for SVG (`npm install --save-dev sharp svgo`). JPEGs are re-encoded with mozjpeg, PNGs
+compressed losslessly, SVGs minified; sharp also drops metadata (EXIF, including any GPS position), turning photos
+upright first. Without an optimizer an image is copied as it is, and other types (GIF, WebP) are always copied.
+
 Add the following to the exports in your `build-tools.config.json`:
 
 ```json
@@ -512,7 +517,7 @@ Add the following to the exports in your `build-tools.config.json`:
     "enabled": false,
     // Search pattern to find your images
     "from": "src/img/**/*.+(png|jpg|jpeg|gif|svg)",
-    // The JPEG quality (0 to 100) to compress to. Left false, mozjpeg uses its own default of 75, which can
+    // The JPEG quality (0 to 100) to compress to. Left false, sharp's mozjpeg mode uses 75, which can
     // visibly band smooth gradients in photos; 85 is usually indistinguishable from the original
     "jpegQuality": false,
     // Output directory for your images files
@@ -1254,10 +1259,10 @@ Configurations to minify and copy the images.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| cacheDir | <code>StringSetting</code> | Where optimized images are cached between runs, so an image that hasn't changed isn't optimized again. An upgrade of imagemin (or its plugins) or other settings starts new results. Inside node_modules by default, so it's never committed; old entries aren't pruned, so delete it now and then to start over. |
-| enabled | <code>BooleanSetting</code> | Toggle image minify and copy process. |
+| cacheDir | <code>StringSetting</code> | Where optimized images are cached between runs, so an image that hasn't changed isn't optimized again. An upgrade of sharp or svgo or other settings starts new results. Inside node_modules by default, so it's never committed; old entries aren't pruned, so delete it now and then to start over. |
+| enabled | <code>BooleanSetting</code> | Toggle image minify and copy process. Optimizing needs sharp (JPEG, PNG) and/or svgo (SVG) installed in the project; without them the images are copied as they are. |
 | from | <code>StringSetting</code> | Path to search for images. |
-| jpegQuality | <code>FlagNumberSetting</code> | The JPEG quality (0 to 100) mozjpeg compresses to. False (the default) keeps mozjpeg's own default, 75. Raise it (85 is usually indistinguishable from the original) when 75 visibly bands smooth gradients. |
+| jpegQuality | <code>FlagNumberSetting</code> | The JPEG quality (0 to 100) sharp's mozjpeg encoder compresses to. False (the default) uses 75. Raise it (85 is usually indistinguishable from the original) when 75 visibly bands smooth gradients. |
 | to | <code>StringSetting</code> | Path to output images. |
 
 <a name="module_gulpConfig..LintConfig"></a>
