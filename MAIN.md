@@ -500,6 +500,11 @@ Add the following to the exports in your `build-tools.config.json`:
 
 Be able to copy and reduce the file size of images into an output path.
 
+The optimizers are optional peer dependencies: install [sharp](https://sharp.pixelplumbing.com/) for JPEG and PNG and
+[svgo](https://svgo.dev/) for SVG (`npm install --save-dev sharp svgo`). JPEGs are re-encoded with mozjpeg, PNGs
+compressed losslessly, SVGs minified; sharp also drops metadata (EXIF, including any GPS position), turning photos
+upright first. Without an optimizer an image is copied as it is, and other types (GIF, WebP) are always copied.
+
 Add the following to the exports in your `build-tools.config.json`:
 
 ```json
@@ -512,7 +517,7 @@ Add the following to the exports in your `build-tools.config.json`:
     "enabled": false,
     // Search pattern to find your images
     "from": "src/img/**/*.+(png|jpg|jpeg|gif|svg)",
-    // The JPEG quality (0 to 100) to compress to. Left false, mozjpeg uses its own default of 75, which can
+    // The JPEG quality (0 to 100) to compress to. Left false, sharp's mozjpeg mode uses 75, which can
     // visibly band smooth gradients in photos; 85 is usually indistinguishable from the original
     "jpegQuality": false,
     // Output directory for your images files

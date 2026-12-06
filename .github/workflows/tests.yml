@@ -24,8 +24,6 @@ jobs:
 
       # --ignore-scripts matches package.json's allowScripts (npm 12 locally; the runner's npm 11 ignores that field)
       - run: npm ci --ignore-scripts
-      # npm ci skipped every install script; run the image binaries' ones that allowScripts permits
-      - run: npm rebuild gifsicle mozjpeg optipng-bin
       # The page-tools tests drive a real headless Chromium
       - run: npx playwright install --with-deps chromium
 

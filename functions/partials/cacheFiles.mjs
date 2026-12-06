@@ -47,7 +47,7 @@ const writeAtomic = async (file, contents) => {
  * keeps the new name too (next to the result, as `<entry>.path`), so a cached file is renamed the same way. Entries
  * are never pruned: delete the directory to start over.
  * @memberOf module:partials
- * @param {stream.Transform} plugin - The gulp plugin stream to run on uncached files (e.g. imagemin()).
+ * @param {stream.Transform} plugin - The gulp plugin stream to run on uncached files (e.g. optimizeImages()).
  * @param {Object} options
  * @param {string} options.directory - Where cached results are kept (see images.cacheDir).
  * @param {string} [options.name='default'] - The cache's folder; keeps results of different plugin settings apart.
