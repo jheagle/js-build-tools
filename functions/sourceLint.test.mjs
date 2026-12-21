@@ -187,6 +187,36 @@ describe('sourceLint', () => {
   }, 20000)
 })
 
+describe('when there is nothing to lint', () => {
+  const warningsOf = task => new Promise((resolve, reject) => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+    const finish = settle => value => {
+      const warnings = warnSpy.mock.calls.flat()
+      warnSpy.mockRestore()
+      logSpy.mockRestore()
+      settle(value ?? warnings)
+    }
+    task().on('finish', finish(resolve)).on('error', finish(reject))
+  })
+
+  test('warns, naming where it looked and why .ts files were skipped, and still finishes', async () => {
+    const srcPath = gulpConfig.get('srcPath')
+    fs.rmSync(`${srcPath}/example.js`)
+    fs.rmSync(`${srcPath}/example.test.js`)
+    fs.writeFileSync(`${srcPath}/only.ts`, 'export const a = 1\n')
+    const warnings = await warningsOf(lint)
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).toContain('No files were linted')
+    expect(warnings[0]).toContain(srcPath)
+    expect(warnings[0]).toContain('typescript.enabled')
+  }, 20000)
+
+  test('says nothing when files were linted', async () => {
+    expect(await warningsOf(lint)).toEqual([])
+  }, 20000)
+})
+
 describe('lint', () => {
   test('fixes the source and finishes without error when nothing unfixable remains', done => {
     const srcPath = gulpConfig.get('srcPath')
