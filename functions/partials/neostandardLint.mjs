@@ -87,13 +87,13 @@ const printFileReport = (file, result) => {
  * @param {function(Object): Promise<{lintText: Function}>} [loadEslint] - Resolves an ESLint-shaped linter. Real
  * callers should never need to pass this - it exists so tests can supply a stand-in, since this project's
  * CommonJS-transform-based Jest setup cannot execute a real dynamic import() of neostandard (ESM-only).
- * @returns {stream.Transform} With a `totals` property ({errors, warnings}), complete once the stream ends.
+ * @returns {stream.Transform} With a `totals` property ({files, errors, warnings}), complete once the stream ends.
  */
 export const neostandardLint = (
   { fix = true, ts = false, rules = {}, failOnError = false } = {},
   loadEslint = buildEslint
 ) => {
-  const totals = { errors: 0, warnings: 0 }
+  const totals = { files: 0, errors: 0, warnings: 0 }
   let eslintPromise = null
   const linter = through.obj(
     function (file, enc, callback) {
@@ -114,6 +114,7 @@ export const neostandardLint = (
           // No result at all means the file is ignored by the project's ESLint configuration.
           const [result] = results
           if (result) {
+            totals.files++
             if (typeof result.output === 'string') {
               file.contents = Buffer.from(result.output)
             }

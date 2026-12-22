@@ -772,6 +772,8 @@ Empty by default, so a project that never sets this lints `srcPath` only, as bef
 always skipped (in `srcPath` too). List only hand-written code: a folder that holds generated output (`dist`,
 `browser`, or the project root `.`) would have that output linted and rewritten.
 
+When no files match at all, both tasks warn that nothing was linted. `.ts` files only count while `typescript.enabled` is on.
+
 ### Configure lint rule overrides (optional)
 
 `sourceLint` lints your real source directly (not the compiled dist/browser output) with

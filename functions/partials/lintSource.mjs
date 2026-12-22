@@ -6,7 +6,7 @@ import { Transform } from 'node:stream'
 /**
  * Lint the project's source (srcPath, plus any extra folders in lint.include: .js, .mjs and .cjs, plus .ts when
  * typescript.enabled) with neostandard and write the automatic fixes back in place. Shared by the sourceLint (build)
- * and lint (standalone) tasks.
+ * and lint (standalone) tasks. Warns when it linted no files, so 0 errors isn't mistaken for a check that passed.
  * @memberOf module:partials
  * @param {Object} [options={}]
  * @param {boolean} [options.failOnError=false] - Fail once linting finishes if any errors could not be fixed.
@@ -28,9 +28,15 @@ export const lintSource = ({ failOnError = false } = {}) => {
   const written = new Transform({
     objectMode: true,
     transform: (file, enc, callback) => callback(),
-    flush: callback => failOnError && linter.totals.errors
-      ? callback(new Error(`neostandard found ${linter.totals.errors} lint error(s) that could not be fixed automatically.`))
-      : callback()
+    flush: callback => {
+      if (!linter.totals.files) {
+        const hint = ts ? '' : ' (.ts files are only linted when typescript.enabled is on)'
+        console.warn(`⚠ No files were linted: nothing to check in ${patterns.join(', ')}${hint}`)
+      }
+      return failOnError && linter.totals.errors
+        ? callback(new Error(`neostandard found ${linter.totals.errors} lint error(s) that could not be fixed automatically.`))
+        : callback()
+    }
   })
   const saved = src(patterns, { base: process.cwd(), ignore: ['**/node_modules/**'] })
     .pipe(linter)
