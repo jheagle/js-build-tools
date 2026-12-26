@@ -100,6 +100,17 @@ describe('clickLabel', () => {
       expect(await tab.evaluate(() => Array.from(document.querySelectorAll('*')).some(element => Array.from(element.attributes).some(attribute => attribute.name.startsWith('data-page-tools'))))).toBe(false)
     })
 
+  test('a control that its own click removes doesn\'t hold anything up', async () => {
+    await tab.goto(`${served.url}/controls.html`)
+    await tab.evaluate(() => {
+      document.body.innerHTML = '<button type="button" onclick="this.remove(); window.clicked = \'gone\'">Begin</button>'
+    })
+    const started = Date.now()
+    await clickLabel(tab, 'Begin')
+    expect(await tab.evaluate(() => window.clicked)).toBe('gone')
+    expect(Date.now() - started).toBeLessThan(5000)
+  })
+
   test('matching is case-sensitive', async () => {
     await tab.goto(`${served.url}/controls.html`)
     await expect(clickLabel(tab, 'start game')).rejects.toThrow('No visible control labelled "start game"')

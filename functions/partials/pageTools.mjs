@@ -85,9 +85,9 @@ export const clickLabel = async (page, label, { inPage = false } = {}) => {
   const mark = inPage ? null : `data-page-tools-${Math.random().toString(36).slice(2)}`
   if (await page.evaluate(findControl, { label, mark, list: false })) {
     if (mark) {
-      const control = page.locator(`[${mark}]`)
-      await control.click()
-      await control.evaluate((element, name) => element.removeAttribute(name), mark).catch(() => {})
+      await page.locator(`[${mark}]`).click()
+      // Not through the locator: that waits its whole timeout for a control the click removed
+      await page.evaluate(name => document.querySelector(`[${name}]`)?.removeAttribute(name), mark).catch(() => {})
     }
     return
   }
