@@ -187,6 +187,47 @@ describe('sourceLint', () => {
   }, 20000)
 })
 
+describe('writing the fixes', () => {
+  const finished = task => new Promise((resolve, reject) => task().on('finish', resolve).on('error', reject))
+  // The change time, which can't be set back like the modified time
+  const changedAt = file => fs.statSync(file, { bigint: true }).ctimeNs
+
+  test('a file with nothing to fix is not written', async () => {
+    const srcPath = gulpConfig.get('srcPath')
+    const clean = `${srcPath}/clean.js`
+    fs.writeFileSync(clean, 'const c = \'d\'\n\nmodule.exports = c\n')
+    const before = [clean, `${srcPath}/example.js`].map(changedAt)
+    await finished(sourceLint)
+    const after = [clean, `${srcPath}/example.js`].map(changedAt)
+    expect(after[0]).toEqual(before[0])
+    expect(after[1]).not.toEqual(before[1])
+  }, 20000)
+
+  test('a fixed file is replaced whole, keeps its permissions, and leaves nothing beside it', async () => {
+    const srcPath = gulpConfig.get('srcPath')
+    const file = `${srcPath}/example.js`
+    fs.chmodSync(file, 0o755)
+    // An already open file still has all its old contents: the fix went to a new file, renamed into place
+    const open = fs.openSync(file, 'r')
+    await finished(sourceLint)
+    expect(fs.readFileSync(open).toString()).toEqual(lintableContents)
+    fs.closeSync(open)
+    expect(countMatches(fs.readFileSync(file).toString(), ';')).toEqual(0)
+    expect(fs.statSync(file).mode & 0o777).toEqual(0o755)
+    expect(fs.readdirSync(srcPath).sort()).toEqual(['example.js', 'example.test.js'])
+  }, 20000)
+
+  test('a linked file is fixed where it really is, and the link stays', async () => {
+    const srcPath = gulpConfig.get('srcPath')
+    const real = `${srcPath.replace(/src$/, '')}linked.js`
+    fs.writeFileSync(real, lintableContents)
+    fs.symlinkSync(fs.realpathSync(real), `${srcPath}/link.js`)
+    await finished(sourceLint)
+    expect(fs.lstatSync(`${srcPath}/link.js`).isSymbolicLink()).toBe(true)
+    expect(countMatches(fs.readFileSync(real).toString(), ';')).toEqual(0)
+  }, 20000)
+})
+
 describe('when there is nothing to lint', () => {
   const warningsOf = task => new Promise((resolve, reject) => {
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
