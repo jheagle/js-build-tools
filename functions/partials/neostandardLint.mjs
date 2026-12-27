@@ -116,7 +116,10 @@ export const neostandardLint = (
           if (result) {
             totals.files++
             if (typeof result.output === 'string') {
-              file.contents = Buffer.from(result.output)
+              const fixed = Buffer.from(result.output)
+              // Read by lintSource, which writes back only the files that changed
+              file.lintFixed = !fixed.equals(file.contents)
+              file.contents = fixed
             }
             totals.errors += result.errorCount
             totals.warnings += result.warningCount
